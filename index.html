@@ -242,10 +242,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('tos').onclick=()=>{go('cards');$('strip').scrollIntoView({block:'center'})};
 addEventListener('keydown',e=>{if(e.target.closest?.('video,#udl')||e.ctrlKey||e.metaKey||e.altKey)return;const s={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!s)return;if(self.udlStep?.(s)){e.preventDefault();return}const n=W[W.indexOf(cur)+s];if(n){e.preventDefault();go(n)}});
 // ---- 計時器 ----
-let set=10,left=600,end=0,tk=0;try{set=+localStorage.getItem('talk-min')||10}catch{}left=set*60;
+let set=10,left=600,end=0,tk=0;try{set=+localStorage.getItem('shuoke-sibianxing-min')||10}catch{}left=set*60;
 const td=()=>{if(end)left=Math.round((end-Date.now())/1000);$('tt').textContent=(left<0?'+':'')+fmt(Math.abs(left));$('tt').classList.toggle('over',left<=60)};
 const stop=()=>{td();end=0;clearInterval(tk);$('tg').textContent='開始'};
-const adj=n=>{set=Math.max(1,Math.min(90,set+n));left+=n*60;if(end)end+=n*6e4;if(!end&&left<60)left=60;try{localStorage.setItem('talk-min',set)}catch{}td()};
+const adj=n=>{set=Math.max(1,Math.min(90,set+n));left+=n*60;if(end)end+=n*6e4;if(!end&&left<60)left=60;try{localStorage.setItem('shuoke-sibianxing-min',set)}catch{}td()};
 $('tm').onclick=()=>adj(-1);$('tp').onclick=()=>adj(1);$('tr').onclick=()=>{stop();left=set*60;td()};
 $('tg').onclick=()=>{if(end)stop();else{end=Date.now()+left*1000;tk=setInterval(td,250);$('tg').textContent='暫停'}};td();
 $('fs').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
@@ -313,7 +313,8 @@ const pic=k=>k?`<svg class="pic" viewBox="0 0 120 82" aria-hidden="true">${X[k]}
 const M=new Map(G.map(g=>[g[0],g])),RX=new RegExp(G.map(g=>g[0]).sort((a,b)=>b.length-a.length).join('|'),'g');
 $('ul').innerHTML=G.map(g=>`<dt>${g[0]}<small>${g[1]}</small></dt><dd>${g[2]}${pic(g[3])}</dd>`).join('');
 const D={f:100,lh:'1.6',c:'auto',hc:0,gd:0,gl:1,fo:0,se:0,si:0,zy:0,ls:0,ka:0,rd:0,sl:0,vs:0,mo:0,sp:0},PR={big:{f:120,lh:'1.95',ls:1,rd:1,zy:1},one:{fo:1,mo:1,lh:'1.95'},easy:{si:1,zy:1,rd:1,sl:1,sp:1}};let s={...D},idx=0,un=[];
-try{Object.assign(s,JSON.parse(localStorage.getItem('udl')||'{}'))}catch{}
+const KEY='shuoke-sibianxing-udl',clean=o=>{o=o&&typeof o==='object'?o:{};const n={...D};for(const k in D)if(k in o){const v=o[k];if(k==='f'){if(Number.isFinite(v)&&v>=80&&v<=160)n.f=v}else if(k==='lh'){if(['1.6','1.95','2.3'].includes(v))n.lh=v}else if(k==='c'){if(['auto','white','yellow','blue','green','black'].includes(v))n.c=v}else if(v===0||v===1)n[k]=v}return n};
+try{s=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 // 朗讀
 const TS='speechSynthesis'in self&&'SpeechSynthesisUtterance'in self,RB='.steps>div,.two>div,.goal tbody tr,.core>div,.u,.pair>div,.three>div,.words,.lead,.hero .wrap>div,.demo>div';let run=0;
 const note=m=>{$('rm').hidden=!m;$('rm').textContent=m};if(!TS){document.querySelectorAll('[data-k=rd],[data-k=sl]').forEach(b=>b.disabled=true);note('這個瀏覽器沒有朗讀功能，請換 Chrome、Edge 或 Safari。')}
@@ -341,7 +342,7 @@ const step=d=>{if(!(s.fo||s.se)||!un[idx+d])return false;idx+=d;seg();un[idx].sc
 self.udlSync=r=>{hush();if(!r)text();seg(1)};
 function apply(t){H.style.setProperty('--fs',s.f/100);H.style.setProperty('--lh',s.lh);H.dataset.bg=s.c;for(const k of['hc','gl','ls','ka','mo','rd','sp'])H.toggleAttribute('data-'+k,!!s[k]);$('gd').hidden=!s.gd;$('sf').hidden=!s.sp;if(!s.rd)hush();document.querySelectorAll('video').forEach(v=>v.playbackRate=v.defaultPlaybackRate=s.vs?.75:1);$('uf').textContent=s.f+'%';
  document.querySelectorAll('#udl [data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.k]));document.querySelectorAll('#udl [data-lh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lh===s.lh));document.querySelectorAll('#udl [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===s.c));
- if(t)text();seg();try{localStorage.setItem('udl',JSON.stringify(s))}catch{}}
+ if(t)text();seg();try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 apply(1);
 if(innerWidth<760)$('sf').open=false;
 const open=o=>{$('udl').hidden=!o;$('ub').setAttribute('aria-expanded',o);(o?$('uc'):$('ub')).focus({preventScroll:true})};
